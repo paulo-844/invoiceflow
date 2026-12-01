@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>InvoiceFlow</title>
+<meta name="theme-color" content="#0b6e6e">
+<meta name="description" content="Create invoices, track payments and see your income. Works offline.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="InvoiceFlow">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2f5;--sf:#fff;--ink:#11202e;--mu:#5d6e7e;--ln:#d9e1e8;--ac:#0b6e6e;--ai:#fff;--pd:#1b7f4b;--pdb:#dff3e7;--up:#9a5b00;--upb:#fbeacc;--lt:#b3261e;--ltb:#f9dedc;--bar:#0b6e6e;--bd:#b9d6d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c151d;--sf:#142230;--ink:#e8eff5;--mu:#93a4b3;--ln:#25384a;--ac:#3fc1b8;--ai:#06211f;--pd:#6fd6a0;--pdb:#17382a;--up:#f2b95a;--upb:#3b2d10;--lt:#ff8f87;--ltb:#432120;--bar:#3fc1b8;--bd:#27505a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c151d;--sf:#142230;--ink:#e8eff5;--mu:#93a4b3;--ln:#25384a;--ac:#3fc1b8;--ai:#06211f;--pd:#6fd6a0;--pdb:#17382a;--up:#f2b95a;--upb:#3b2d10;--lt:#ff8f87;--ltb:#432120;--bar:#3fc1b8;--bd:#27505a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3,.amt{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif}
+.hide{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{background:var(--ac);color:var(--ai);border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--ln)}.btn.s{padding:6px 11px;font-size:.85rem;border-radius:8px}
+.btn.d{color:var(--lt)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+input,select,textarea{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;width:100%}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--mu)}
+.app{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.top h1{margin:0;font-size:1.6rem;font-weight:800;letter-spacing:-.02em}.top p{margin:0;color:var(--mu);font-size:.92rem}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--sf);border:1px solid var(--ln);border-left:5px solid var(--pd);border-radius:14px;padding:14px 16px}
+.stat.u{border-left-color:var(--up)}.stat.l{border-left-color:var(--lt)}
+.stat span{color:var(--mu);font-size:.85rem}.stat strong{display:block;font-size:1.5rem;font-weight:800;letter-spacing:-.02em;font-family:"Bricolage Grotesque",sans-serif}
+h2{margin:0 0 12px;font-size:1.1rem}
+#chart svg{width:100%;height:auto;display:block}#chart text{fill:var(--mu);font:12px "Instrument Sans",sans-serif}#chart .v{fill:var(--ink);font-weight:600}
+.tools{display:flex;gap:10px 14px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.tools input{flex:1 1 220px;width:auto;min-width:min(220px,100%)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;flex:0 0 auto;max-width:100%}.tab{white-space:nowrap}
+.tab{border:1px solid var(--ln);background:transparent;border-radius:999px;padding:5px 14px;cursor:pointer;font-size:.9rem}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ul{list-style:none;margin:0;padding:0}
+.inv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:14px 0;border-top:1px solid var(--ln)}.inv:first-child{border-top:0}
+.who{font-weight:600}.meta{color:var(--mu);font-size:.88rem}.amt{font-weight:800;font-size:1.15rem;text-align:right}
+.badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.78rem;font-weight:600;margin-left:6px}
+.badge.paid{background:var(--pdb);color:var(--pd)}.badge.unpaid{background:var(--upb);color:var(--up)}.badge.late{background:var(--ltb);color:var(--lt)}
+.acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.empty{color:var(--mu);padding:18px 0;text-align:center}
+.foot{text-align:center;color:var(--mu);font-size:.85rem;margin-top:24px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:.85rem;margin:4px 0 10px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--ln)}
+#g-btn{display:flex;justify-content:center;min-height:44px}
+.chk{display:flex!important;flex-direction:row;align-items:center;gap:8px}.chk input{width:auto}
+.ov{position:fixed;inset:0;background:rgba(5,12,18,.6);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 12px;z-index:20}.ov.open{display:flex}
+.modal{background:var(--sf);border-radius:14px;padding:22px;width:100%;max-width:640px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.li{display:grid;grid-template-columns:1fr 70px 100px 34px;gap:6px;margin-bottom:6px}.li button{border:1px solid var(--ln);background:transparent;border-radius:8px;cursor:pointer}
+.live{text-align:right;font-weight:700}
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth .panel{width:100%;max-width:400px;display:grid;gap:12px}
+.auth h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:-.02em}.err{color:var(--lt);font-size:.9rem;min-height:1.2em}
+.link{background:none;border:0;color:var(--ac);cursor:pointer;padding:0;text-decoration:underline}
+.vw{width:100%;max-width:700px}.vact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.sheet{position:relative;overflow:hidden;background:#fff;color:#111;border-radius:12px;padding:34px;font-size:.95rem}
+.sheet::after{content:"Created by Paulo";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 3.4rem "Bricolage Grotesque",sans-serif;transform:rotate(-28deg);opacity:.05;pointer-events:none;white-space:nowrap}
+.sheet h2{font-size:2rem;margin:0}.sheet .hd{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:14px;margin-bottom:16px}
+.sheet table{width:100%;border-collapse:collapse;margin:16px 0}.sheet th,.sheet td{text-align:left;padding:9px 0;border-bottom:1px solid #ddd}
+.sheet th:nth-child(n+2),.sheet td:nth-child(n+2){text-align:right}
+.tot{margin-left:auto;width:min(260px,100%)}.tot div{display:flex;justify-content:space-between;padding:3px 0}.tot .g{font-size:1.25rem;font-weight:800;border-top:2px solid #111;margin-top:6px;padding-top:8px}
+.stamp{display:inline-block;border:2px solid #1b7f4b;color:#1b7f4b;padding:2px 12px;border-radius:6px;font-weight:700}.stamp.d{border-color:#9a5b00;color:#9a5b00}.stamp.o{border-color:#b3261e;color:#b3261e}
+.sheet .by{margin-top:22px;border-top:1px solid #ddd;padding-top:10px;color:#777;font-size:.8rem;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}.toast.show{opacity:1}
+@media(max-width:720px){.stats,.row{grid-template-columns:1fr}.sheet{padding:20px}.sheet::after{font-size:2rem}}
+@media print{body{background:#fff}body>*:not(#viewer){display:none!important}#viewer{position:static;display:block!important;background:none;padding:0}.vact{display:none}.sheet{border-radius:0;padding:0}}
+</style>
+</head>
+<body>
+
+<div class="auth" id="auth">
+  <form class="panel" id="authform">
+    <h1>InvoiceFlow</h1>
+    <p id="auth-sub" style="margin:0;color:var(--mu)">Sign in to manage your invoices.</p>
+    <label id="nm" class="hide">Your name<input id="a-name" autocomplete="name"></label>
+    <label>Email<input id="a-email" type="email" required autocomplete="email"></label>
+    <label>Password<input id="a-pw" type="password" required autocomplete="current-password"></label>
+    <label class="chk"><input type="checkbox" id="a-show"> Show password</label>
+    <button class="link" type="button" id="a-forgot" style="justify-self:start;font-size:.9rem">Forgot password?</button>
+    <div class="err" id="a-err" role="alert"></div>
+    <button class="btn" type="submit" id="a-go">Sign in</button>
+    <div class="or"><span>or</span></div>
+    <button class="btn g" type="button" id="g-btn2" style="display:flex;align-items:center;justify-content:center;gap:10px"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.5l6.8-6.8C35.9 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+    <div style="font-size:.9rem;color:var(--mu)"><span id="a-q">New here?</span> <button class="link" type="button" id="a-sw">Create an account</button></div>
+    <div class="foot" style="margin:0">Your invoices are private to your account and sync across your devices.<br>Created by Paulo</div>
+  </form>
+</div>
+
+<div class="app hide" id="app">
+  <div class="top">
+    <div><h1 id="biz">InvoiceFlow</h1><p id="hi"></p><p id="sync" class="meta" style="margin:0"></p></div>
+    <div class="bar">
+      <button class="btn" id="new" type="button">New invoice</button>
+      <button class="btn g" id="set" type="button">Settings</button>
+      <button class="btn g" id="theme" type="button">Dark mode</button>
+      <button class="btn g hide" id="install" type="button">Install app</button>
+    </div>
+  </div>
+  <section class="stats">
+    <div class="stat"><span>Paid</span><strong id="s-p"></strong></div>
+    <div class="stat u"><span>Waiting for payment</span><strong id="s-u"></strong></div>
+    <div class="stat l"><span>Overdue</span><strong id="s-l"></strong></div>
+  </section>
+  <section class="panel" style="margin-bottom:16px"><h2 id="ch-t">Income, last 6 months</h2><div id="chart"></div></section>
+  <section class="panel">
+    <h2>Invoices</h2>
+    <div class="tools">
+      <div class="tabs" id="tabs">
+        <button class="tab" data-f="all" aria-pressed="true" type="button">All</button>
+        <button class="tab" data-f="unpaid" aria-pressed="false" type="button">Unpaid</button>
+        <button class="tab" data-f="late" aria-pressed="false" type="button">Overdue</button>
+        <button class="tab" data-f="paid" aria-pressed="false" type="button">Paid</button>
+      </div>
+      <input id="search" type="search" placeholder="Search client or invoice" aria-label="Search invoices">
+    </div>
+    <ul id="list"></ul>
+  </section>
+  <div class="foot">InvoiceFlow · Created by Paulo · <a href="privacy.html">Privacy</a></div>
+</div>
+
+<div class="ov" id="editor"><form class="modal" id="eform">
+  <h2 id="e-t">New invoice</h2>
+  <div class="row"><label>Client name<input id="e-client" required></label><label>Client email<input id="e-email" type="email" required></label></div>
+  <label>Client address (optional)<textarea id="e-addr" rows="2"></textarea></label>
+  <div class="row"><label>Issue date<input id="e-iss" type="date" required></label><label>Due date<input id="e-due" type="date" required></label></div>
+  <div class="row"><label>Currency<select id="e-cur"><option>USD</option><option>EUR</option><option>GBP</option></select></label><label>Status<select id="e-paid"><option value="0">Unpaid</option><option value="1">Paid</option></select></label></div>
+  <div><strong style="font-size:.9rem">Items</strong><div id="items"></div><button class="btn g s" id="add-li" type="button">Add item</button></div>
+  <div class="row"><label>Discount (%)<input id="e-disc" type="number" min="0" max="100" step="any" value="0"></label><label>Tax (%)<input id="e-tax" type="number" min="0" max="100" step="any" value="0"></label></div>
+  <label>Notes<textarea id="e-notes" rows="2"></textarea></label>
+  <div class="live" id="live"></div>
+  <div class="bar" style="justify-content:flex-end"><button class="btn g" id="e-cancel" type="button">Cancel</button><button class="btn" type="submit">Save invoice</button></div>
+</form></div>
+
+<div class="ov" id="viewer"><div class="vw">
+  <div class="vact"><button class="btn" id="v-print" type="button">Print or save as PDF</button><button class="btn g" id="v-mail" type="button" style="background:#fff;color:#111">Email client</button><button class="btn g" id="v-close" type="button" style="background:#fff;color:#111">Close</button></div>
+  <div class="sheet" id="sheet"></div>
+</div></div>
+
+<div class="ov" id="settings"><form class="modal" id="sform">
+  <h2>Settings</h2>
+  <div class="row"><label>Business name<input id="p-biz" required></label><label>Business email<input id="p-email" type="email"></label></div>
+  <label>Business address<textarea id="p-addr" rows="2"></textarea></label>
+  <label>Payment details (bank, PayPal, Wise)<textarea id="p-pay" rows="2" placeholder="e.g. PayPal: you@email.com"></textarea></label>
+  <div class="row"><label>Default currency<select id="p-cur"><option>USD</option><option>EUR</option><option>GBP</option></select></label><label>Default tax (%)<input id="p-tax" type="number" min="0" max="100" step="any"></label></div>
+  <label>Default invoice note<textarea id="p-notes" rows="2"></textarea></label>
+  <div class="bar"><button class="btn g s" id="x-exp" type="button">Download backup</button><label class="btn g s" style="cursor:pointer;display:inline-block;color:var(--ink)">Restore backup<input id="x-imp" type="file" accept=".json" class="hide"></label><button class="btn g s d" id="x-clr" type="button">Delete all invoices</button></div>
+  <div class="bar" style="justify-content:space-between"><button class="btn g" id="x-out" type="button">Sign out</button><span class="bar"><button class="btn g" id="s-cancel" type="button">Close</button><button class="btn" type="submit">Save settings</button></span></div>
+</form></div>
+
+<div class="ov" id="reset"><form class="modal" id="rform" style="max-width:400px"><h2>Choose a new password</h2><label>New password<input id="r-pw" type="password" minlength="6" required autocomplete="new-password"></label><div class="err" id="r-err" role="alert"></div><button class="btn" type="submit">Save password</button></form></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>
+var $=function(s){return document.querySelector(s)};
+var K={users:'if.users',sess:'if.session',data:function(e){return 'if.data.'+e}};
+var user=null,db=null,filter='all',q='',editId=null,viewId=null,mode='in';
+function get(k,d){try{var r=localStorage.getItem(k);return r?JSON.parse(r):d}catch(e){return d}}
+function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Could not save on this device')}}
+/* ---- Supabase: sync ---- */
+var cfg=window.APP_CONFIG||{},sb=null,uid=null,known={},defName='',starting=false;
+if(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase){try{sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY)}catch(e){}}
+function ck(){return 'if.cache.'+uid}
+function pk(){return 'if.pending.'+uid}
+function setSync(t){var e=$('#sync');if(e)e.textContent=t}
+function toRow(i){return{user_id:uid,id:i.id,n:i.n,client:i.client,email:i.email||'',addr:i.addr||'',items:i.items,disc:i.disc||0,tax:i.tax||0,cur:i.cur,notes:i.notes||'',issued:i.issued,due:i.due,paid:!!i.paid,paid_on:i.paidOn||null}}
+function fromRow(r){return{id:r.id,n:r.n,client:r.client,email:r.email,addr:r.addr||'',items:r.items||[],disc:+r.disc||0,tax:+r.tax||0,cur:r.cur,notes:r.notes||'',issued:r.issued,due:r.due,paid:r.paid,paidOn:r.paid_on}}
+async function push(){
+  if(!sb||!uid||!db)return false;
+  try{
+    var p=db.profile,a=await sb.from('profiles').upsert({id:uid,biz:p.biz,email:p.email||'',addr:p.addr||'',pay:p.pay||'',cur:p.cur,tax:p.tax||0,notes:p.notes||'',updated_at:new Date().toISOString()});if(a.error)throw a.error;
+    if(db.invoices.length){var b=await sb.from('invoices').upsert(db.invoices.map(toRow),{onConflict:'user_id,id'});if(b.error)throw b.error}
+    var ids=db.invoices.map(function(i){return i.id}),gone=Object.keys(known).map(Number).filter(function(x){return ids.indexOf(x)<0});
+    if(gone.length){var c=await sb.from('invoices').delete().in('id',gone);if(c.error)throw c.error}
+    known={};ids.forEach(function(x){known[x]=1});set(pk(),false);setSync('All changes saved');return true
+  }catch(e){set(pk(),true);setSync('Offline. Changes will sync when you reconnect.');return false}
+}
+function save(){set(ck(),db);set(pk(),true);setSync('Saving…');clearTimeout(save.t);save.t=setTimeout(push,400)}
+async function loadData(){
+  var cached=get(ck(),null),pending=get(pk(),false);
+  try{
+    if(pending&&cached){db=cached;known={};var r=await sb.from('invoices').select('id');if(r.error)throw r.error;r.data.forEach(function(x){known[x.id]=1});await push();return}
+    var a=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();if(a.error)throw a.error;
+    var b=await sb.from('invoices').select('*').order('n');if(b.error)throw b.error;
+    if(!a.data){db={profile:{biz:defName,email:user,addr:'',pay:'',cur:'USD',tax:0,notes:'Thank you for your business.'},invoices:[]};known={};await push()}
+    else{var p=a.data;db={profile:{biz:p.biz,email:p.email,addr:p.addr,pay:p.pay,cur:p.cur,tax:+p.tax,notes:p.notes},invoices:b.data.map(fromRow)};known={};b.data.forEach(function(x){known[x.id]=1});set(ck(),db);setSync('All changes saved')}
+  }catch(e){if(cached){db=cached;setSync('Offline. Showing your last saved copy.')}else throw e}
+}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function ago(n){var d=new Date();d.setDate(d.getDate()-n);return iso(d)}
+function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function fd(s){return parse(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
+function money(n,c){return new Intl.NumberFormat('en-US',{style:'currency',currency:c||'USD'}).format(n||0)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return 'INV-'+String(n).padStart(3,'0')}
+function calc(i){var sub=i.items.reduce(function(s,x){return s+x.q*x.r},0),disc=sub*(i.disc||0)/100,tax=(sub-disc)*(i.tax||0)/100;return{sub:sub,disc:disc,tax:tax,total:sub-disc+tax}}
+function status(i){return i.paid?'paid':(parse(i.due)<parse(iso(new Date()))?'late':'unpaid')}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show')},m.length>60?9000:2200)}
+function find(id){return db.invoices.filter(function(i){return i.id===id})[0]}
+
+function seed(){
+  function mk(n,c,e,items,iss,due,po){return{id:n,n:n,client:c,email:e,addr:'',items:items,disc:0,tax:0,cur:'USD',notes:'',issued:ago(iss),due:ago(due),paid:!!po,paidOn:po?ago(po):null}}
+  return[
+    mk(1,'Northwind Studio','ap@northwind.co',[{d:'Brand website, 5 pages',q:1,r:1200}],150,136,140),
+    mk(2,'Lumen Coffee','hello@lumencoffee.com',[{d:'Online ordering page',q:1,r:650}],118,104,108),
+    mk(3,'Orbit Fitness','team@orbitfit.io',[{d:'Class booking widget',q:1,r:900}],85,71,74),
+    mk(4,'Northwind Studio','ap@northwind.co',[{d:'Monthly site maintenance',q:3,r:100}],55,41,44),
+    mk(5,'Fernhill Dental','office@fernhill.dental',[{d:'Landing page',q:1,r:580},{d:'SEO setup',q:1,r:200}],30,12,0),
+    mk(6,'Orbit Fitness','team@orbitfit.io',[{d:'Member dashboard',q:29,r:50}],6,-8,0)
+  ]}
+function newData(name,email){return{profile:{biz:name,email:email,addr:'',pay:'',cur:'USD',tax:0,notes:'Thank you for your business.'},invoices:seed()}}
+
+/* auth (Supabase) */
+function loc(){return location.origin+location.pathname.replace(/index\.html$/,'')}
+function friendly(m){m=m||'';if(/invalid login/i.test(m))return 'Wrong email or password.';if(/not confirmed/i.test(m))return 'Confirm your email first. Check your inbox.';if(/already registered/i.test(m))return 'This email already has an account. Sign in instead.';if(/rate limit/i.test(m))return 'Too many attempts. Wait a minute and try again.';return m||'Something went wrong. Try again.'}
+function setMode(m){mode=m;var up=m==='up';$('#nm').classList.toggle('hide',!up);$('#a-forgot').classList.toggle('hide',up);$('#a-go').textContent=up?'Create account':'Sign in';$('#a-q').textContent=up?'Have an account?':'New here?';$('#a-sw').textContent=up?'Sign in':'Create an account';$('#auth-sub').textContent=up?'Create your free account to start invoicing.':'Sign in to manage your invoices.';msg('')}
+function msg(t,ok){var e=$('#a-err');e.textContent=t;e.style.color=ok?'var(--pd)':''}
+$('#a-sw').onclick=function(){setMode(mode==='in'?'up':'in')};
+$('#authform').addEventListener('submit',async function(e){
+  e.preventDefault();if(!sb)return;var em=$('#a-email').value.trim().toLowerCase(),pw=$('#a-pw').value,btn=$('#a-go');msg('');btn.disabled=true;
+  try{
+    if(mode==='up'){
+      if(pw.length<6){msg('Use at least 6 characters for your password.');btn.disabled=false;return}
+      var r=await sb.auth.signUp({email:em,password:pw,options:{data:{name:$('#a-name').value.trim()},emailRedirectTo:loc()}});if(r.error)throw r.error;
+      if(!r.data.session)msg('Check your email to confirm your account, then sign in.',true)
+    }else{var r2=await sb.auth.signInWithPassword({email:em,password:pw});if(r2.error)throw r2.error}
+  }catch(x){msg(friendly(x.message))}
+  btn.disabled=false});
+$('#g-btn2').onclick=async function(){if(!sb)return;var r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:loc()}});if(r.error)msg(friendly(r.error.message))};
+$('#a-forgot').onclick=async function(){var em=$('#a-email').value.trim();if(!em){msg('Type your email above first, then select Forgot password.');return}
+  var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:loc()});msg(r.error?friendly(r.error.message):'If that email has an account, a reset link is on its way.',!r.error)};
+$('#rform').addEventListener('submit',async function(e){e.preventDefault();var r=await sb.auth.updateUser({password:$('#r-pw').value});
+  if(r.error){$('#r-err').textContent=friendly(r.error.message);return}
+  $('#reset').classList.remove('open');$('#rform').reset();toast('Password updated');var g=await sb.auth.getSession();if(g.data.session)start(g.data.session)});
+async function start(session){
+  var u=session.user;if(starting||(db&&uid===u.id))return;starting=true;
+  uid=u.id;user=u.email||'';var md=u.user_metadata||{};defName=md.name||md.full_name||user.split('@')[0]||'My Business';
+  try{await loadData();$('#auth').classList.add('hide');$('#app').classList.remove('hide');$('#authform').reset();render()}
+  catch(e){uid=null;db=null;console.error('Load error',e);toast('Could not load your invoices. '+((e&&(e.message||e.code))||'Check your connection and try again.'))}
+  starting=false}
+function showAuth(){user=null;uid=null;db=null;known={};closeAll();$('#app').classList.add('hide');$('#auth').classList.remove('hide');setMode('in')}
+async function logout(){if(!sb)return;await push();try{localStorage.removeItem(ck())}catch(e){}await sb.auth.signOut()}
+if(!sb){msg('Setup needed: add your Supabase keys to config.js (see SETUP.md).');['#a-go','#g-btn2','#a-forgot'].forEach(function(x){$(x).disabled=true})}
+else sb.auth.onAuthStateChange(function(ev,session){
+  if(ev==='PASSWORD_RECOVERY'){$('#reset').classList.add('open');return}
+  if(ev==='SIGNED_OUT'){showAuth();return}
+  if(session)setTimeout(function(){start(session)},0)});
+
+/* render */
+function render(){
+  var p=db.profile,users=get(K.users,{});$('#biz').textContent=p.biz||'InvoiceFlow';$('#hi').textContent='Signed in as '+user;
+  var s={paid:{},unpaid:{},late:{}};db.invoices.forEach(function(i){var k=status(i);s[k][i.cur]=(s[k][i.cur]||0)+calc(i).total});
+  function f(m){var k=Object.keys(m);return k.length?k.map(function(c){return money(m[c],c)}).join(' + '):money(0,p.cur)}
+  $('#s-p').textContent=f(s.paid);$('#s-u').textContent=f(s.unpaid);$('#s-l').textContent=f(s.late);
+  chart();list()}
+function chart(){
+  var c=db.profile.cur,now=new Date(),ms=[];$('#ch-t').textContent='Paid income, last 6 months ('+c+')';
+  for(var k=5;k>=0;k--){var d=new Date(now.getFullYear(),now.getMonth()-k,1);ms.push({key:d.getFullYear()+'-'+d.getMonth(),l:d.toLocaleDateString('en-US',{month:'short'}),t:0})}
+  db.invoices.forEach(function(i){if(!i.paid||!i.paidOn||i.cur!==c)return;var d=parse(i.paidOn),key=d.getFullYear()+'-'+d.getMonth();ms.forEach(function(m){if(m.key===key)m.t+=calc(i).total})});
+  var mx=Math.max.apply(null,ms.map(function(m){return m.t}))||1,W=600,H=220,b=190,bw=56,g=(W-6*bw)/7,o='';
+  ms.forEach(function(m,x){var h=Math.round(150*m.t/mx),px=Math.round(g+x*(bw+g)),y=b-h;
+    o+='<rect x="'+px+'" y="'+y+'" width="'+bw+'" height="'+Math.max(h,2)+'" rx="6" fill="'+(x===5?'var(--bar)':'var(--bd)')+'"/>';
+    o+='<text class="v" x="'+(px+bw/2)+'" y="'+(y-8)+'" text-anchor="middle">'+(m.t?money(m.t,c).replace(/\.00$/,''):'')+'</text><text x="'+(px+bw/2)+'" y="'+(b+20)+'" text-anchor="middle">'+m.l+'</text>'});
+  $('#chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Paid income per month">'+o+'</svg>'}
+function list(){
+  var L={paid:'Paid',unpaid:'Unpaid',late:'Overdue'},t=q.toLowerCase();
+  var a=db.invoices.filter(function(i){return(filter==='all'||status(i)===filter)&&(!t||(i.client+' '+pad(i.n)+' '+i.items.map(function(x){return x.d}).join(' ')).toLowerCase().indexOf(t)>-1)}).sort(function(x,y){return y.n-x.n});
+  if(!a.length){$('#list').innerHTML='<li class="empty">'+(db.invoices.length?'No invoices match.':'No invoices yet. Select New invoice to create your first one.<br><br><button class="btn g s" id="sample" type="button">Or load sample invoices</button>')+'</li>';return}
+  $('#list').innerHTML=a.map(function(i){var s=status(i),n=i.items.length;
+    return'<li class="inv"><div><div class="who">'+esc(i.client)+'<span class="badge '+s+'">'+L[s]+'</span></div><div class="meta">'+pad(i.n)+' · '+esc(i.items[0]?i.items[0].d:'')+(n>1?' + '+(n-1)+' more':'')+'</div><div class="meta">'+(i.paid?'Paid '+fd(i.paidOn):'Due '+fd(i.due))+'</div></div><div class="amt">'+money(calc(i).total,i.cur)+'</div>'+
+    '<div class="acts"><button class="btn s" data-a="tg" data-id="'+i.id+'" type="button">'+(i.paid?'Mark unpaid':'Mark paid')+'</button><button class="btn g s" data-a="vw" data-id="'+i.id+'" type="button">View</button><button class="btn g s" data-a="ed" data-id="'+i.id+'" type="button">Edit</button><button class="btn g s" data-a="dp" data-id="'+i.id+'" type="button">Duplicate</button><button class="btn g s d" data-a="dl" data-id="'+i.id+'" type="button">Delete</button></div></li>'}).join('')}
+
+/* editor */
+function row(x){var d=document.createElement('div');d.className='li';d.innerHTML='<input class="d" placeholder="Description" value="'+esc(x.d)+'"><input class="q" type="number" min="0" step="any" value="'+x.q+'" aria-label="Quantity"><input class="r" type="number" min="0" step="any" value="'+(x.r===''?'':x.r)+'" placeholder="Rate" aria-label="Rate"><button type="button" aria-label="Remove item">✕</button>';$('#items').appendChild(d)}
+function readItems(){return Array.prototype.map.call(document.querySelectorAll('#items .li'),function(r){return{d:r.querySelector('.d').value.trim(),q:parseFloat(r.querySelector('.q').value)||0,r:parseFloat(r.querySelector('.r').value)||0}}).filter(function(x){return x.d})}
+function live(){var i={items:readItems(),disc:+$('#e-disc').value||0,tax:+$('#e-tax').value||0};$('#live').textContent='Total: '+money(calc(i).total,$('#e-cur').value)}
+function openEditor(id){
+  editId=id||null;var i=id?find(id):null,p=db.profile;$('#items').innerHTML='';
+  $('#e-t').textContent=i?'Edit '+pad(i.n):'New invoice';
+  var due=new Date();due.setDate(due.getDate()+14);
+  $('#e-client').value=i?i.client:'';$('#e-email').value=i?i.email:'';$('#e-addr').value=i?i.addr:'';
+  $('#e-iss').value=i?i.issued:iso(new Date());$('#e-due').value=i?i.due:iso(due);$('#e-cur').value=i?i.cur:p.cur;$('#e-paid').value=i&&i.paid?'1':'0';
+  $('#e-disc').value=i?i.disc:0;$('#e-tax').value=i?i.tax:p.tax;$('#e-notes').value=i?i.notes:p.notes;
+  (i?i.items:[{d:'',q:1,r:''}]).forEach(row);live();$('#editor').classList.add('open')}
+$('#add-li').onclick=function(){row({d:'',q:1,r:''})};
+$('#items').addEventListener('click',function(e){if(e.target.tagName==='BUTTON'){var r=e.target.parentNode;if(document.querySelectorAll('#items .li').length>1){r.remove();live()}}});
+$('#eform').addEventListener('input',live);
+$('#eform').addEventListener('submit',function(e){
+  e.preventDefault();var it=readItems();if(!it.length){toast('Add at least one item with a description');return}
+  if(parse($('#e-due').value)<parse($('#e-iss').value)){toast('Due date can’t be before the issue date');return}
+  var paid=$('#e-paid').value==='1',o=editId?find(editId):null;
+  var data={client:$('#e-client').value.trim(),email:$('#e-email').value.trim(),addr:$('#e-addr').value.trim(),issued:$('#e-iss').value,due:$('#e-due').value,cur:$('#e-cur').value,items:it,disc:+$('#e-disc').value||0,tax:+$('#e-tax').value||0,notes:$('#e-notes').value.trim(),paid:paid};
+  if(o){var was=o.paid;Object.assign(o,data);o.paidOn=paid?(was&&o.paidOn?o.paidOn:iso(new Date())):null;toast(pad(o.n)+' updated')}
+  else{var n=db.invoices.reduce(function(m,i){return Math.max(m,i.n)},0)+1;data.id=Date.now();data.n=n;data.paidOn=paid?iso(new Date()):null;db.invoices.push(data);toast(pad(n)+' created')}
+  save();render();$('#editor').classList.remove('open')});
+$('#e-cancel').onclick=function(){$('#editor').classList.remove('open')};
+
+/* viewer */
+function openView(id){
+  viewId=id;var i=find(id),p=db.profile,c=calc(i),s=status(i);
+  $('#sheet').innerHTML='<div class="hd"><div><h2>Invoice</h2><div>'+pad(i.n)+'</div></div><div style="text-align:right"><strong>'+esc(p.biz)+'</strong><br>'+esc(p.email)+'<br>'+esc(p.addr).replace(/\n/g,'<br>')+'</div></div>'+
+  '<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><strong>Billed to</strong><br>'+esc(i.client)+'<br>'+esc(i.email)+'<br>'+esc(i.addr).replace(/\n/g,'<br>')+'</div><div style="text-align:right"><span class="stamp'+(i.paid?'':(s==='late'?' o':' d'))+'">'+(i.paid?'PAID':s==='late'?'OVERDUE':'DUE')+'</span><br><br><strong>Issued</strong> '+fd(i.issued)+'<br><strong>Due</strong> '+fd(i.due)+'</div></div>'+
+  '<table><thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>'+i.items.map(function(x){return'<tr><td>'+esc(x.d)+'</td><td>'+x.q+'</td><td>'+money(x.r,i.cur)+'</td><td>'+money(x.q*x.r,i.cur)+'</td></tr>'}).join('')+'</tbody></table>'+
+  '<div class="tot"><div><span>Subtotal</span><span>'+money(c.sub,i.cur)+'</span></div>'+(i.disc?'<div><span>Discount ('+i.disc+'%)</span><span>−'+money(c.disc,i.cur)+'</span></div>':'')+(i.tax?'<div><span>Tax ('+i.tax+'%)</span><span>'+money(c.tax,i.cur)+'</span></div>':'')+'<div class="g"><span>Total</span><span>'+money(c.total,i.cur)+'</span></div></div>'+
+  (p.pay?'<p><strong>Payment details</strong><br>'+esc(p.pay).replace(/\n/g,'<br>')+'</p>':'')+(i.notes?'<p><strong>Notes</strong><br>'+esc(i.notes).replace(/\n/g,'<br>')+'</p>':'')+
+  '<div class="by">Invoice created with InvoiceFlow · Created by Paulo</div>';
+  $('#viewer').classList.add('open')}
+$('#v-print').onclick=function(){window.print()};
+$('#v-close').onclick=function(){$('#viewer').classList.remove('open')};
+$('#v-mail').onclick=function(){var i=find(viewId),c=calc(i),p=db.profile;
+  var body='Hi '+i.client+',\n\nPlease find invoice '+pad(i.n)+' for '+money(c.total,i.cur)+', due '+fd(i.due)+'.\n\n'+(p.pay?'Payment details:\n'+p.pay+'\n\n':'')+'Thank you,\n'+p.biz;
+  window.location.href='mailto:'+encodeURIComponent(i.email)+'?subject='+encodeURIComponent('Invoice '+pad(i.n)+' from '+p.biz)+'&body='+encodeURIComponent(body)};
+
+/* list actions */
+$('#list').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;if(b.id==='sample'){db.invoices=seed();save();render();toast('Sample invoices loaded');return}var id=+b.dataset.id,i=find(id);if(!i)return;
+  switch(b.dataset.a){
+    case'tg':i.paid=!i.paid;i.paidOn=i.paid?iso(new Date()):null;save();render();toast(i.paid?'Marked as paid':'Marked as unpaid');break;
+    case'vw':openView(id);break;
+    case'ed':openEditor(id);break;
+    case'dp':var c=JSON.parse(JSON.stringify(i));c.id=Date.now();c.n=db.invoices.reduce(function(m,x){return Math.max(m,x.n)},0)+1;c.paid=false;c.paidOn=null;c.issued=iso(new Date());var d=new Date();d.setDate(d.getDate()+14);c.due=iso(d);db.invoices.push(c);save();render();toast('Duplicated as '+pad(c.n));break;
+    case'dl':if(confirm('Delete '+pad(i.n)+' for '+i.client+'? This can’t be undone.')){db.invoices=db.invoices.filter(function(x){return x.id!==id});save();render();toast('Invoice deleted')}}});
+$('#tabs').addEventListener('click',function(e){var b=e.target.closest('.tab');if(!b)return;filter=b.dataset.f;document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-pressed',t===b?'true':'false')});list()});
+$('#search').addEventListener('input',function(){q=this.value;list()});
+$('#new').onclick=function(){openEditor()};
+
+/* settings */
+$('#set').onclick=function(){var p=db.profile;$('#p-biz').value=p.biz;$('#p-email').value=p.email;$('#p-addr').value=p.addr;$('#p-pay').value=p.pay;$('#p-cur').value=p.cur;$('#p-tax').value=p.tax;$('#p-notes').value=p.notes;$('#settings').classList.add('open')};
+$('#sform').addEventListener('submit',function(e){e.preventDefault();db.profile={biz:$('#p-biz').value.trim(),email:$('#p-email').value.trim(),addr:$('#p-addr').value.trim(),pay:$('#p-pay').value.trim(),cur:$('#p-cur').value,tax:+$('#p-tax').value||0,notes:$('#p-notes').value.trim()};save();render();$('#settings').classList.remove('open');toast('Settings saved')});
+$('#s-cancel').onclick=function(){$('#settings').classList.remove('open')};
+$('#x-out').onclick=logout;
+$('#x-clr').onclick=function(){if(confirm('Delete every invoice in this account? This can’t be undone.')){db.invoices=[];save();render();toast('All invoices deleted')}};
+$('#x-exp').onclick=function(){var u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='invoiceflow-backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u)};
+$('#x-imp').addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.profile||!Array.isArray(d.invoices))throw 0;db=d;save();render();$('#settings').classList.remove('open');toast('Backup restored')}catch(e){toast('That file isn’t a valid InvoiceFlow backup')}};r.readAsText(f);this.value=''});
+
+/* misc */
+function closeAll(){document.querySelectorAll('.ov').forEach(function(o){o.classList.remove('open')})}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
+$('#theme').onclick=function(){var r=document.documentElement,dk=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);r.setAttribute('data-theme',dk?'light':'dark');this.textContent=dk?'Dark mode':'Light mode'};
+
+/* show password */
+$('#a-show').onchange=function(){$('#a-pw').type=this.checked?'text':'password'};
+
+
+/* install + offline */
+var deferred=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;$('#install').classList.remove('hide')});
+$('#install').onclick=function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){deferred=null;$('#install').classList.add('hide')})};
+window.addEventListener('appinstalled',function(){$('#install').classList.add('hide');toast('InvoiceFlow installed')});
+window.addEventListener('offline',function(){toast('You’re offline. Your invoices still work.')});
+window.addEventListener('online',function(){toast('Back online');if(sb&&uid&&get(pk(),false))push()});
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
